@@ -91,7 +91,7 @@ python3 <skill>/scripts/plan.py                 # 改了 sets.md 或条数规则
 
 ## 进度文件
 
-进度记在 `~/.config/genshin-artifact-lock-mac/progress.md`（没有就新建），按 UID 分节，记录：已配好的套装、因已有方案而跳过的套装、总开关的状态。中断后从这里接着跑。这个文件只存在用户本机，不要写进技能目录。
+进度记在 `<skill>/progress.md`（没有就新建），按 UID 分节，记录：已配好的套装、因已有方案而跳过的套装、总开关的状态、待办。中断后从这里接着跑。用户要求备份时，备份图放 `<skill>/backup/<UID>/<套装名>/`。这两样是用户的私人数据，已在 .gitignore 里排除，不要提交或发布。
 
 ## 收尾
 
