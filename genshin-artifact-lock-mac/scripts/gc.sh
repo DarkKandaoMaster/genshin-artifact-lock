@@ -4,6 +4,7 @@
 #   gc.sh                          只截图
 #   gc.sh X Y [等待秒数]            点一下，等待（默认 1.5 秒）后截图
 #   gc.sh -m X1 Y1 X2 Y2 ...        连续点多个位置（每次间隔 0.9 秒），最后截一张图
+#   gc.sh -d X1 Y1 X2 Y2            按住左键从 (X1,Y1) 拖到 (X2,Y2)，截图（用来滚动列表；滚轮在游戏里无效）
 #
 # 截图输出到 $GC_DIR/g_s.png（宽 1280，坐标即参考坐标），原图 $GC_DIR/g.png。
 # 退出码：0 正常；2 找不到游戏窗口；3 不是窗口模式；4 缺系统权限；5 缺 Swift 编译器。
@@ -16,7 +17,7 @@ mkdir -p $GC_DIR
 if ! command -v swiftc >/dev/null; then
   echo "缺少 Swift 编译器。请提醒用户在终端运行：xcode-select --install（安装 Xcode 命令行工具），装好后重试。"; exit 5
 fi
-for t in click wid ax; do
+for t in click wid ax drag; do
   if [ ! -x $GC_DIR/$t ] || [ $HERE/$t.swift -nt $GC_DIR/$t ]; then swiftc -O $HERE/$t.swift -o $GC_DIR/$t 2>&1 | tail -3; fi
   [ -x $GC_DIR/$t ] || { echo "编译 $t.swift 失败"; exit 5; }
 done
@@ -46,6 +47,8 @@ if [ "$1" = "-m" ]; then
   shift; front
   while [ $# -ge 2 ]; do $GC_DIR/click $(toscr $1 $2); sleep 0.9; shift 2; done
   sleep 0.6
+elif [ "$1" = "-d" ]; then
+  front; $GC_DIR/drag $(toscr $2 $3) $(toscr $4 $5); sleep 1.2
 elif [ -n "$1" ]; then
   front; $GC_DIR/click $(toscr $1 $2); sleep ${3:-1.5}
 fi
