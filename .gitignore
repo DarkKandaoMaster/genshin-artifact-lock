@@ -1,3 +1,7 @@
 # 用户本机的私人数据，不发布
 genshin-artifact-lock/progress.md
 genshin-artifact-lock/backup/
+
+# 外部参考资料（他人版权，只留本机）
+reference/
+.DS_Store
