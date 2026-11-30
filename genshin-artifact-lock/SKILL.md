@@ -1,5 +1,5 @@
 ---
-name: genshin-artifact-lock-mac
+name: genshin-artifact-lock
 description: 在 Mac 上自动操作用 Wine 类启动器（如 YAAGL）运行的原神：截取游戏窗口、模拟鼠标点击，并按套装参考表批量配置「背包 → 圣遗物 → 锁定辅助 → 套装锁定方案」。凡是用户想让 AI 点原神界面、配置圣遗物锁定方案、批量设置圣遗物词条锁定、"帮我操作游戏屏幕"，或者 computer-use 类工具报 Invalid app: wine、找不到原神窗口时，都应使用本技能。
 ---
 

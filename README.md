@@ -1,4 +1,4 @@
-# genshin-artifact-lock-mac
+# genshin-artifact-lock
 
 这是一个 Agent Skill（适用于 Claude Code、Codex 等），让 AI 在 Mac 上直接操作原神的界面，按一张 46 个套装的词条参考表，批量配置「背包 → 圣遗物 → 锁定辅助 → 套装锁定方案」。配好之后，新获得的圣遗物会由游戏按方案自动锁定，不用一件件手动判断。
 
@@ -16,7 +16,7 @@
 ## skill 目录
 
 ```
-genshin-artifact-lock-mac/
+genshin-artifact-lock/
 ├── SKILL.md              # 给模型的说明：前提、界面坐标、默认规则、流程、踩过的坑
 ├── scripts/
 │   ├── gc.sh             # 入口：自检、截图、点击（坐标自动按窗口大小换算）
@@ -33,9 +33,9 @@ genshin-artifact-lock-mac/
 
 ## 安装
 
-把 `genshin-artifact-lock-mac/` 整个文件夹（打开后能看到 SKILL.md 的那个文件夹）复制到你的 skills 目录，例如 `~/.claude/skills/` 或 `~/.codex/skills/`。
+把 `genshin-artifact-lock/` 整个文件夹（打开后能看到 SKILL.md 的那个文件夹）复制到你的 skills 目录，例如 `~/.claude/skills/` 或 `~/.codex/skills/`。
 
-然后对 AI 说：「用 genshin-artifact-lock-mac 帮我配置圣遗物锁定方案」。
+然后对 AI 说：「用 genshin-artifact-lock 帮我配置圣遗物锁定方案」。
 
 ## 使用前提
 
