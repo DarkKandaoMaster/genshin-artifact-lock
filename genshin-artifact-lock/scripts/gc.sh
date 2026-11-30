@@ -3,10 +3,13 @@
 #
 #   gc.sh                          只截图
 #   gc.sh X Y [等待秒数]            点一下，等待（默认 1.5 秒）后截图
-#   gc.sh -m X1 Y1 X2 Y2 ...        连续点多个位置（每次间隔 0.9 秒），最后截一张图
+#   gc.sh -m X1 Y1 X2 Y2 ...        连续点多个位置（每次间隔 0.9 秒），最后截一张图；
+#                                   中间写 `w 秒数` 就多等这么久，如 -m 1145 783 w 3 1227 64
 #   gc.sh -d X1 Y1 X2 Y2            按住左键从 (X1,Y1) 拖到 (X2,Y2)，截图（用来滚动列表；滚轮在游戏里无效）
+#   gc.sh -s Y                      列表页摘要拼图：Y 是某个方案摘要里部位图标那一行的 y（方案一默认 355）。
+#                                   截标题区，再依次点花羽沙杯头图标各截一块，竖着拼成 $GC_DIR/sum.png
 #
-# 截图输出到 $GC_DIR/g_s.png（宽 1280，坐标即参考坐标），原图 $GC_DIR/g.png。
+# 截图输出到 $GC_DIR/g_s.png（宽 1280，坐标即参考坐标），原图 $GC_DIR/g.png；-s 另出 $GC_DIR/sum.png。
 # 退出码：0 正常；2 找不到游戏窗口；3 不是窗口模式；4 缺系统权限；5 缺 Swift 编译器。
 HERE=${0:A:h}
 GC_DIR=${GC_DIR:-${TMPDIR:-/tmp}/genshin-gc}
@@ -17,7 +20,7 @@ mkdir -p $GC_DIR
 if ! command -v swiftc >/dev/null; then
   echo "缺少 Swift 编译器。请提醒用户在终端运行：xcode-select --install（安装 Xcode 命令行工具），装好后重试。"; exit 5
 fi
-for t in click wid ax drag; do
+for t in click wid ax drag tile; do
   if [ ! -x $GC_DIR/$t ] || [ $HERE/$t.swift -nt $GC_DIR/$t ]; then swiftc -O $HERE/$t.swift -o $GC_DIR/$t 2>&1 | tail -3; fi
   [ -x $GC_DIR/$t ] || { echo "编译 $t.swift 失败"; exit 5; }
 done
@@ -41,16 +44,32 @@ RATIO=$(( (WH - TB) * 1000 / WW ))
 
 # 参考坐标 -> 屏幕坐标
 toscr() { echo $(( WX + $1 * WW / REF_W )) $(( WY + TB + ($2 - TB) * WW / REF_W )); }
+# 截窗口，缩到 1280 宽存到 $1
+shot() { screencapture -x -o -l $WID $GC_DIR/g.png && sips --resampleWidth $REF_W $GC_DIR/g.png --out $1 >/dev/null; }
 front() { osascript -e "tell application \"System Events\" to set frontmost of (first process whose unix id is $WPID) to true" >/dev/null 2>&1; sleep 0.8; }
 
 if [ "$1" = "-m" ]; then
   shift; front
-  while [ $# -ge 2 ]; do $GC_DIR/click $(toscr $1 $2); sleep 0.9; shift 2; done
+  while [ $# -ge 2 ]; do
+    if [ "$1" = w ]; then sleep $2; else $GC_DIR/click $(toscr $1 $2); sleep 0.9; fi
+    shift 2
+  done
   sleep 0.6
 elif [ "$1" = "-d" ]; then
   front; $GC_DIR/drag $(toscr $2 $3) $(toscr $4 $5); sleep 1.2
+elif [ "$1" = "-s" ]; then
+  [[ "$2" == <-> ]] || { echo "用法：gc.sh -s Y（Y 是摘要里部位图标那一行的参考 y）"; exit 1; }
+  Y=$2; B=$(( Y + 215 < 728 ? Y + 215 : 728 ))
+  front; shot $GC_DIR/s0.png || exit 1
+  args=($GC_DIR/s0.png 550 165 1230 $(( Y - 25 )))
+  i=1
+  for x in 630 760 890 1020 1150; do   # 花 羽 沙 杯 头
+    $GC_DIR/click $(toscr $x $Y); sleep 0.8; shot $GC_DIR/s$i.png || exit 1
+    args+=($GC_DIR/s$i.png 555 $(( Y + 20 )) 1225 $B); (( i++ ))
+  done
+  msg=$($GC_DIR/tile $GC_DIR/sum.png $args) || { echo "拼图失败：$msg"; exit 1; }
+  echo "ok -> $GC_DIR/sum.png"; exit 0
 elif [ -n "$1" ]; then
   front; $GC_DIR/click $(toscr $1 $2); sleep ${3:-1.5}
 fi
-screencapture -x -o -l $WID $GC_DIR/g.png && sips --resampleWidth $REF_W $GC_DIR/g.png --out $GC_DIR/g_s.png >/dev/null \
-  && echo "ok window=${WW}x${WH} at ${WX},${WY} -> $GC_DIR/g_s.png"
+shot $GC_DIR/g_s.png && echo "ok window=${WW}x${WH} at ${WX},${WY} -> $GC_DIR/g_s.png"
