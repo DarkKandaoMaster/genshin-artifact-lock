@@ -36,7 +36,7 @@ for line in (ROOT / 'references/sets.md').read_text().splitlines():
 
 out = ['# 套装锁定配置清单（由 scripts/plan.py 从 sets.md 生成，不要手改）', '',
        '每个套装：追加属性在所有方案、所有部位都勾同一组（见“副词条”）；表里只列主要属性和条数。',
-       '方案二只配列出的部位，其余部位留空（游戏若不允许留空，就照抄方案一的该部位）。', '']
+       '方案二只配列出的部位，其余部位留空（已实测可以保存）。', '']
 need2 = []
 for short, name, sa, gb, hd, sub in rows:
     S = parse(sub)
