@@ -3,12 +3,13 @@
 #
 #   gc.sh                          只截图
 #   gc.sh X Y [等待秒数]            点一下，等待（默认 1.5 秒）后截图
-#   gc.sh -m X1 Y1 X2 Y2 ...        连续点多个位置（每次间隔 0.9 秒），最后截一张图；
+#   gc.sh -m X1 Y1 X2 Y2 ...        连续点多个位置（每次间隔 GC_GAP 秒，默认 0.9），最后截一张图；
 #                                   中间写 `w 秒数` 就多等这么久，如 -m 1145 783 w 3 1227 64
 #   gc.sh -d X1 Y1 X2 Y2            按住左键从 (X1,Y1) 拖到 (X2,Y2)，截图（用来滚动列表；滚轮在游戏里无效）
 #   gc.sh -s Y                      列表页摘要拼图：Y 是某个方案摘要里部位图标那一行的 y（方案一默认 355）。
 #                                   截标题区，再依次点花羽沙杯头图标各截一块，竖着拼成 $GC_DIR/sum.png
 #
+# 点击节奏可用环境变量调：GC_MOVE_MS（移到位置后等，默认 300）、GC_HOLD_MS（按住，默认 200）、GC_GAP（-m 每下间隔秒，默认 0.9）。
 # 截图输出到 $GC_DIR/g_s.png（宽 1280，坐标即参考坐标），原图 $GC_DIR/g.png；-s 另出 $GC_DIR/sum.png。
 # 退出码：0 正常；2 找不到游戏窗口；3 不是窗口模式；4 缺系统权限；5 缺 Swift 编译器。
 HERE=${0:A:h}
@@ -51,7 +52,7 @@ front() { osascript -e "tell application \"System Events\" to set frontmost of (
 if [ "$1" = "-m" ]; then
   shift; front
   while [ $# -ge 2 ]; do
-    if [ "$1" = w ]; then sleep $2; else $GC_DIR/click $(toscr $1 $2); sleep 0.9; fi
+    if [ "$1" = w ]; then sleep $2; else $GC_DIR/click $(toscr $1 $2); sleep ${GC_GAP:-0.9}; fi
     shift 2
   done
   sleep 0.6
